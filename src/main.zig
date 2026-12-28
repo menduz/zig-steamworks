@@ -682,7 +682,7 @@ pub const CallbackUnion = union(CallbackEnum) {
 };
 
 fn from_callback(comptime T: anytype, callback: *const CallbackMsg_t) T {
-    if (comptime builtin.mode == .Debug) {
+    if (comptime builtin.mode == .debug) {
         return from_slice_debug(T, callback.*.m_pubParam[0..callback.*.m_cubParam]);
     } else {
         return from_slice(T, callback.*.m_pubParam[0..callback.*.m_cubParam]);
@@ -714,12 +714,12 @@ pub fn from_slice_debug(comptime T: anytype, slice: []const u8) T {
         // -> (&ret).* = @as(*T, @ptrCast(@alignCast(slice))).*;
         // but instead, we must specialize this function with an inline for to account for data types
         // smaller than the alignment of the struct, like reading only one byte for a align(4) u8
-        inline for (struct_info.fields) |field| {
-            if (!field.is_comptime) {
-                const start = @offsetOf(T, field.name);
-                const end = start + @sizeOf(field.type);
+        inline for (struct_info.field_names, struct_info.field_types, struct_info.field_attrs) |name, FieldType, attrs| {
+            if (!attrs.@"comptime") {
+                const start = @offsetOf(T, name);
+                const end = start + @sizeOf(FieldType);
                 if (end > slice.len) if (!@inComptime()) @panic("not enough data") else @compileError("not enough data");
-                @memcpy(std.mem.asBytes(&@field(ret, field.name)), slice[start..end]);
+                @memcpy(std.mem.asBytes(&@field(ret, name)), slice[start..end]);
             }
         }
 

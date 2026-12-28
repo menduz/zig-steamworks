@@ -2,6 +2,7 @@
     .name = .zig_steamworks,
     .version = "0.0.0",
     .fingerprint = 0x565fc0dcfb985f40,
+    .minimum_zig_version = "0.17.0",
     .paths = .{
         "build.zig",
         "build.zig.zon",
