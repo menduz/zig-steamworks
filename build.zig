@@ -58,7 +58,7 @@ pub fn build(b: *std.Build) !void {
     // Generate flags.
     var flagContainer: std.ArrayListUnmanaged([]const u8) = .empty;
 
-    if (optimize != .Debug) flagContainer.append(std.heap.page_allocator, "-Os") catch unreachable;
+    if (optimize != .debug) flagContainer.append(std.heap.page_allocator, "-Os") catch unreachable;
     flagContainer.append(std.heap.page_allocator, "-Wno-return-type-c-linkage") catch unreachable;
     flagContainer.append(std.heap.page_allocator, "-fno-sanitize=undefined") catch unreachable;
     flagContainer.append(std.heap.page_allocator, "-Wgnu-alignof-expression") catch unreachable;
@@ -125,7 +125,7 @@ fn build_aux_cli(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.
     addLibraryPath(b, test_exe);
     // Generate flags.
     var flagContainer: std.ArrayListUnmanaged([]const u8) = .empty;
-    if (optimize != .Debug) flagContainer.append(std.heap.page_allocator, "-Os") catch unreachable;
+    if (optimize != .debug) flagContainer.append(std.heap.page_allocator, "-Os") catch unreachable;
     flagContainer.append(std.heap.page_allocator, "-Wno-return-type-c-linkage") catch unreachable;
     flagContainer.append(std.heap.page_allocator, "-fno-sanitize=undefined") catch unreachable;
     flagContainer.append(std.heap.page_allocator, "-Wgnu-alignof-expression") catch unreachable;
@@ -161,8 +161,7 @@ fn test_step(b: *std.Build, module: *std.Build.Module, target: std.Build.Resolve
     addLibraryPath(b, main_tests);
 
     var run_unit_tests = b.addRunArtifact(main_tests);
-    run_unit_tests.cwd = .{ .cwd_relative = b.exe_dir };
-    run_unit_tests.step.dependOn(&b.addInstallBinFile(b.path("src/steam_appid.txt"), "steam_appid.txt").step);
+    run_unit_tests.setEnvironmentVariable("SteamAppId", "480");
 
     var run_step = b.step("test", "Run the app");
     run_step.dependOn(&run_unit_tests.step);

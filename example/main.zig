@@ -72,7 +72,7 @@ pub fn main() !void {
     var utils = steam.SteamNetworkingUtils_SteamAPI();
 
     var addr: steam.SteamNetworkingIPAddr = .{
-        .m_ipv6 = [_]u8{0} ** 16,
+        .m_ipv6 = @splat(0),
         .m_port = 0,
     };
     var addr2: steam.SteamNetworkingIPAddr = .{

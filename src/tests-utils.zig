@@ -110,8 +110,9 @@ pub fn check_callbacks_sizes() !void {
 
         if (print) {
             std.debug.print("  fields:\n", .{});
-            inline for (@typeInfo(T).@"struct".fields, 0..) |field, i| {
-                std.debug.print("    {s} align \tC: {d}\t Zig: {?}\n", .{ field.name, steam_callback_align_field(cb_id, @intCast(i)), field.alignment });
+            const info = @typeInfo(T).@"struct";
+            inline for (info.field_names, info.field_attrs, 0..) |name, attrs, i| {
+                std.debug.print("    {s} align \tC: {d}\t Zig: {?}\n", .{ name, steam_callback_align_field(cb_id, @intCast(i)), attrs.@"align" });
             }
         }
     }
